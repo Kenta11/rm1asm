@@ -92,6 +92,20 @@ mod tests {
     }
 
     #[test]
+    fn test_leading_zeros_and_short_hexadecimal() {
+        let input = "0 03 0100 1F 0F";
+        let expected = vec![
+            (Token::Decimal(0u16), 0..1),
+            (Token::Decimal(3u16), 2..4),
+            (Token::Decimal(100u16), 5..9),
+            (Token::NoPrefixHexadecimal(0x1Fu16), 10..12),
+            (Token::NoPrefixHexadecimal(0x0Fu16), 13..15),
+        ];
+        let actual = tokenize(input);
+        assert_eq!(expected, actual);
+    }
+
+    #[test]
     fn test_hexadecimal() {
         let input = "X\"01 X\"23 X\"45 X\"67 X\"89 X\"AB X\"cd X\"Ef X\"FFFFF";
         let expected = vec![

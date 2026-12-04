@@ -251,10 +251,12 @@ fn parser<'a>() -> impl Parser<Token<'a>, Ast<'a>, Error = Simple<Token<'a>>> {
                 .map(Instruction::Ds)
         ).or(
             just(Token::String("ORG"))
-                .ignore_then(select! {
-                    Token::Decimal(d) => MachineAddress::from_str_radix(&d.to_string(), 16).unwrap(),
-                    Token::NoPrefixHexadecimal(h) => h,
-                }.or(
+                .ignore_then(filter_map(|span, token| match token {
+                    Token::Decimal(d) => MachineAddress::from_str_radix(&d.to_string(), 16)
+                        .map_err(|e| Simple::custom(span, format!("{e}"))),
+                    Token::NoPrefixHexadecimal(h) => Ok(h),
+                    _ => Err(Simple::expected_input_found(span, Vec::new(), Some(token))),
+                }).or(
                     string.try_map(|s, span| MachineAddress::from_str_radix(s, 16)
                     .map_err(|e| Simple::custom(span, format!("{e}"))))
                 ))

@@ -6,9 +6,9 @@ use logos::Logos;
 pub enum Token<'a> {
     #[regex("[a-zA-Z][a-zA-Z0-9]*", |lex| lex.slice())]
     String(&'a str),
-    #[regex(r"0|[1-9][0-9]*", |lex| lex.slice().parse())]
+    #[regex(r"[0-9]+", |lex| lex.slice().parse())]
     Decimal(u16),
-    #[regex(r"[0-9]+[a-fA-F][a-fA-F0-9]+", |lex| u16::from_str_radix(lex.slice(), 16))]
+    #[regex(r"[0-9]+[a-fA-F][a-fA-F0-9]*", |lex| u16::from_str_radix(lex.slice(), 16))]
     NoPrefixHexadecimal(MachineAddress), // This is only used by ORG instruction
     #[regex(r#"X"[a-fA-F0-9]+"#, |lex| u16::from_str_radix(&lex.slice()[2..], 16))]
     Hexadecimal(u16),
