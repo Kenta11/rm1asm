@@ -208,12 +208,14 @@ fn parser<'a>() -> impl Parser<Token<'a>, Ast<'a>, Error = Simple<Token<'a>>> {
         Token::String("RIO") => Opecode7::Rio,
         Token::String("WIO") => Opecode7::Wio,
     };
-    let device = select! {
-        Token::String("CR") => Device::Cr,
-        Token::Decimal(0) => Device::Cr,
-        Token::String("LPT") => Device::Lpt,
-        Token::Decimal(1) => Device::Lpt,
-    };
+    let device = filter_map(|span, token| match token {
+        Token::String("CR") | Token::Decimal(0) => Ok(Device::Cr),
+        Token::String("LPT") | Token::Decimal(1) => Ok(Device::Lpt),
+        Token::Decimal(d) => u8::try_from(d)
+            .map(Device::Number)
+            .map_err(|e| Simple::custom(span, format!("{e}"))),
+        _ => Err(Simple::expected_input_found(span, Vec::new(), Some(token))),
+    });
     let instruction_7th = opecode_7th
         .then(device)
         .map(|(op, device)| Instruction::Group7 { op, device });

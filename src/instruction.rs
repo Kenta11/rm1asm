@@ -164,6 +164,7 @@ impl From<&Opecode6> for MachineCode {
 pub enum Device {
     Cr,
     Lpt,
+    Number(u8),
 }
 
 impl From<&Device> for MachineCode {
@@ -171,6 +172,7 @@ impl From<&Device> for MachineCode {
         match from {
             Device::Cr => 0,
             Device::Lpt => 1,
+            Device::Number(n) => MachineCode::from(*n),
         }
     }
 }
@@ -772,6 +774,17 @@ mod tests {
             address: Address::Constant(9),
         };
         let expected = Ok(0xEA09);
+        let actual = MachineCode::try_from(&input);
+        assert_eq!(expected, actual);
+    }
+
+    #[test]
+    fn test_rio_device_number() {
+        let input = Instruction::Group7 {
+            op: Opecode7::Rio,
+            device: Device::Number(255),
+        };
+        let expected = Ok(0xECFF);
         let actual = MachineCode::try_from(&input);
         assert_eq!(expected, actual);
     }
