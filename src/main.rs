@@ -88,5 +88,6 @@ fn main() {
                 .print((input_path, Source::from(&source_program)))
                 .unwrap();
         }
+        std::process::exit(1);
     }
 }
