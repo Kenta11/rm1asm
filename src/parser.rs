@@ -4,6 +4,7 @@ use crate::token::Token;
 use chumsky::prelude::*;
 use chumsky::Stream;
 use logos::Span;
+use std::collections::HashSet;
 
 #[derive(Debug, Eq, Hash, PartialEq)]
 pub struct Ast<'a> {
@@ -266,6 +267,7 @@ fn parser<'a>() -> impl Parser<Token<'a>, Ast<'a>, Error = Simple<Token<'a>>> {
         );
 
     let instruction = string
+        .map_with_span(|label, span: Span| (label, span))
         .then_ignore(just(Token::Colon))
         .or_not()
         .then(
@@ -284,13 +286,33 @@ fn parser<'a>() -> impl Parser<Token<'a>, Ast<'a>, Error = Simple<Token<'a>>> {
         .recover_with(skip_then_retry_until([Token::Eol]));
 
     let program_head = just(Token::String("TITLE")).ignore_then(string);
-    let program_body = instruction.repeated().at_least(1).map(|lines| {
-        lines
-            .into_iter()
-            .filter(|(label, instruction)| label.is_some() || instruction.is_some())
-            .map(|(label, instruction)| ProgramLine { label, instruction })
-            .collect()
-    });
+    let program_body = instruction
+        .repeated()
+        .at_least(1)
+        .validate(|lines, _, emit| {
+            let mut defined = HashSet::<&str>::new();
+            for (label, _) in &lines {
+                if let Some((label, span)) = label {
+                    if !defined.insert(label) {
+                        emit(
+                            Simple::expected_input_found(span.clone(), [], None)
+                                .with_label("duplicated label"),
+                        );
+                    }
+                }
+            }
+            lines
+        })
+        .map(|lines| {
+            lines
+                .into_iter()
+                .filter(|(label, instruction)| label.is_some() || instruction.is_some())
+                .map(|(label, instruction)| ProgramLine {
+                    label: label.map(|(label, _)| label),
+                    instruction,
+                })
+                .collect()
+        });
     let program_tail = just(Token::String("END"));
 
     let program = program_head

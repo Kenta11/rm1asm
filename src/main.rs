@@ -78,10 +78,12 @@ fn main() {
         }
     } else {
         for err in errs {
+            let message = err.label().unwrap_or("Unexpected token");
             Report::build(ReportKind::Error, input_path, err.span().start)
-                .with_message("Unexpected token")
+                .with_message(message)
                 .with_label(Label::new((input_path, err.span())).with_message(format!(
-                    "Unexpected token {}",
+                    "{} {}",
+                    message,
                     &source_program[err.span()].fg(Color::Red)
                 )))
                 .finish()
