@@ -14,7 +14,7 @@ jobs:
   build-on-Linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Install stable
         uses: actions-rs/toolchain@v1
         with:
@@ -27,7 +27,7 @@ jobs:
 
           make target/man/${{ env.APP_NAME }}.1
           cargo build --release
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: the-files-for-linux
           path: |
@@ -38,8 +38,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build-on-Linux
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/download-artifact@v3
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: the-files-for-linux
       - name: Create the tarball
@@ -52,7 +52,7 @@ jobs:
           tar zcf "$assets.tar.gz" "$assets"
           ls -ahl *.*
         shell: bash
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: artifact-ubuntu-latest
           path: |
@@ -66,7 +66,7 @@ jobs:
           - windows-latest
           - macOS-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Install stable
         uses: actions-rs/toolchain@v1
         with:
@@ -90,7 +90,7 @@ jobs:
             ls -ahl *.*
           )
         shell: bash
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: artifact-${{ matrix.os }}
           path: |
@@ -101,8 +101,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build-on-Linux
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/download-artifact@v3
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: the-files-for-linux
       - name: Create the package
@@ -122,7 +122,7 @@ jobs:
           arch: 'amd64'
           depends: 'libc6 (>= 2.2.1)'
           desc: 'MICRO-1 assembler written in Rust'
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: artifact-deb
           path: |
@@ -132,8 +132,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build-on-Linux
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/download-artifact@v3
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: the-files-for-linux
       - name: Create the package
@@ -153,7 +153,7 @@ jobs:
           version: ${{ github.ref }}
           arch: 'x86_64'
           desc: 'MICRO-1 assembler written in Rust'
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: artifact-rpm
           path: |
@@ -163,7 +163,7 @@ jobs:
     runs-on: ubuntu-latest
     container: archlinux
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Setup environment
         run: |
           pacman -Syuu --noconfirm
@@ -178,7 +178,7 @@ jobs:
       - name: Create the package
         run: |
           su nobody --pty -p -s /bin/bash -c 'curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs > install.sh; yes 1 | sh install.sh -y; source $HOME/.cargo/env; makepkg'
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: artifact-zst
           path: |
@@ -193,7 +193,7 @@ jobs:
       - create-rpm-package
       - create-pkg-package
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Generate changelog
@@ -214,7 +214,7 @@ jobs:
           prerelease: false
       - name: Write upload_url to file
         run: echo '${{ steps.create-release.outputs.upload_url }}' > upload_url.txt
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v4
         with:
           name: create-release
           path: upload_url.txt
@@ -235,15 +235,15 @@ jobs:
             asset_name_suffix: macos.tar.gz
             asset_content_type: application/gzip
     steps:
-      - uses: actions/download-artifact@v3
+      - uses: actions/download-artifact@v4
         with:
           name: artifact-${{ matrix.os }}
-      - uses: actions/download-artifact@v3
+      - uses: actions/download-artifact@v4
         with:
           name: create-release
       - id: vars
         run: |
-          echo "::set-output name=upload_url::$(cat upload_url.txt)"
+          echo "upload_url=$(cat upload_url.txt)" >> "$GITHUB_OUTPUT"
       - name: Upload Release Asset
         id: upload-release-asset 
         uses: actions/upload-release-asset@v1
@@ -268,16 +268,16 @@ jobs:
           - pkg: zst
             asset_content_type: application/octet-stream
     steps:
-      - uses: actions/download-artifact@v3
+      - uses: actions/download-artifact@v4
         with:
           name: artifact-${{ matrix.pkg }}
-      - uses: actions/download-artifact@v3
+      - uses: actions/download-artifact@v4
         with:
           name: create-release
       - id: vars
         run: |
-          echo "::set-output name=upload_url::$(cat upload_url.txt)"
-          echo "::set-output name=asset_name::$(ls *.${{ matrix.pkg }} | head -n 1)"
+          echo "upload_url=$(cat upload_url.txt)" >> "$GITHUB_OUTPUT"
+          echo "asset_name=$(ls *.${{ matrix.pkg }} | head -n 1)" >> "$GITHUB_OUTPUT"
       - name: Upload Release Asset
         id: upload-release-asset
         uses: actions/upload-release-asset@v1

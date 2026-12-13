@@ -12,7 +12,7 @@ jobs:
     name: Check rm1asm quality
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Checking
         run: |
           make check

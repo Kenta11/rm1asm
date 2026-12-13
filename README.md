@@ -9,7 +9,7 @@
 
 ```
 $ rm1asm --help
-rm1asm 1.0.3
+rm1asm 1.0.4
 MICRO-1 machine language assembler written in Rust
 
 USAGE:
@@ -26,25 +26,13 @@ ARGS:
     <input>    source code
 ```
 
-## Installing
-
-### Cargo
+## Installation
 
 ```
 cargo install rm1asm
 ```
 
-### Packages
-
-- Debian: https://github.com/Kenta11/rm1asm/releases/download/v1.0.3/rm1asm_1.0.3_amd64.deb
-- RedHat: https://github.com/Kenta11/rm1asm/releases/download/v1.0.3/rm1asm-1.0.3-1.el7.x86_64.rpm
-- Arch Linux: https://github.com/Kenta11/rm1asm/releases/download/v1.0.3/rm1asm-1.0.3-1-x86_64.pkg.tar.zst
-
-### Tarbolls
-
-- Windows (x64): https://github.com/Kenta11/rm1asm/releases/download/v1.0.3/rm1asm_windows.zip
-- Linux (x64): https://github.com/Kenta11/rm1asm/releases/download/v1.0.3/rm1asm_linux.tar.gz
-- macOS (x64): https://github.com/Kenta11/rm1asm/releases/download/v1.0.3/rm1asm_macos.tar.gz
+If you want prebuilt binaries, see the [releases page](https://github.com/Kenta11/rm1asm/releases).
 
 ## Reference
 
