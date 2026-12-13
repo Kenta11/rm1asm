@@ -184,6 +184,23 @@ jobs:
           path: |
             *.pkg.tar.zst
 
+  publish-crate:
+    runs-on: ubuntu-latest
+    needs: build-on-Linux
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches the version in Cargo.toml
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          if [ "v$version" != "${{ github.ref_name }}" ]; then
+            echo "::error::Cargo.toml has $version, but the tag is ${{ github.ref_name }}"
+            exit 1
+          fi
+      - name: Publish to crates.io
+        run: cargo publish --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
   create-release:
     runs-on: ubuntu-latest
     needs:
